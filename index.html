@@ -1,707 +1,1258 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rg turf — Book Your Turf Online</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Project Monsoon Shield — Jabalpur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #16a34a;
-      --accent-hover: #15803d;
-      --accent-soft: #dcfce7;
-      --radius: 16px;
-      --max-w: 1120px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
+    #map {
       width: 100%;
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
+      height: 52vh;
+      min-height: 340px;
+      z-index: 1;
     }
 
-    /* Header / Nav */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(250, 250, 250, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 72px;
-    }
-
-    .logo {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 24px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--text);
-    }
-
-    /* Section Spacing */
-    section {
-      padding: 96px 0;
-    }
-
-    .section-label {
-      display: inline-block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: clamp(1.85rem, 3.5vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 16px;
-    }
-
-    .section-subtitle {
-      font-size: 1.05rem;
-      color: var(--muted);
-      max-width: 560px;
-    }
-
-    /* 1. Hero Section */
-    .hero {
-      padding: 112px 0 96px;
-      text-align: center;
-    }
-
-    .hero-inner {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.5rem, 6vw, 4rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-      margin-bottom: 24px;
-    }
-
-    .hero p {
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
-      color: var(--muted);
-      margin-bottom: 36px;
-      max-width: 560px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .hero .btn-primary {
-      padding: 16px 36px;
-      font-size: 1.05rem;
-    }
-
-    /* 2. About / Value Section */
-    .value-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 32px;
-      margin-top: 48px;
-    }
-
-    .value-item {
-      padding: 32px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .value-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 20px;
-    }
-
-    .value-item h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-
-    .value-item p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    /* 3. Offerings / Showcase */
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      margin-top: 48px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
-    }
-
-    .card-tag {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-
-    .card h3 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      letter-spacing: -0.02em;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 24px;
-    }
-
-    .card-meta {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* 4. Social Proof */
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      margin-top: 48px;
-    }
-
-    .testimonial {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .testimonial p {
-      font-size: 1rem;
-      color: var(--text);
-      line-height: 1.65;
-    }
-
-    .author {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .author-name {
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .author-role {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* 5. Contact / Footer */
-    .contact-section {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 96px 0 48px;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 64px;
-      align-items: start;
-      margin-bottom: 64px;
-    }
-
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .form-group input,
-    .form-group textarea {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      font-family: inherit;
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .form-status {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--accent);
-      display: none;
-    }
-
-    .business-info {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .info-block h4 {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .info-block p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .social-links {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .social-links a {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      transition: border-color 0.2s ease;
-    }
-
-    .social-links a:hover {
-      border-color: var(--text);
-    }
-
-    .footer-bottom {
-      padding-top: 32px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Responsive */
-    @media (max-width: 900px) {
-      .value-grid,
-      .showcase-grid,
-      .testimonials-grid,
-      .contact-grid {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-
-      section {
-        padding: 72px 0;
-      }
-
-      .hero {
-        padding: 80px 0 64px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .nav-links {
-        display: none;
+    @media print {
+      .no-print {
+        display: none !important;
       }
     }
   </style>
 </head>
-<body>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors">
 
   <!-- Header -->
-  <header>
-    <div class="container nav">
-      <a href="#" class="logo">
-        <span class="logo-dot"></span>
-        rg turf
-      </a>
-      <nav class="nav-links">
-        <a href="#why-us">Why Us</a>
-        <a href="#features">Turf Features</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <a href="#contact" class="btn btn-primary">Book A Turf</a>
+  <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-[500] shadow-md no-print">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <h1 id="hdr-title" class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+          <span>🛡️</span> Project Monsoon Shield
+        </h1>
+        <p id="hdr-sub" class="text-[11px] text-sky-300">Jabalpur Flood &amp; Hazard Resilience</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleMode()" id="btn-mode"
+          class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold border border-emerald-500">♻️
+          Garbage</button>
+        <button onclick="toggleDark()" id="btn-dark"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">🌙</button>
+        <button onclick="toggleLang()" id="btn-lang"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">हिं</button>
+        <button onclick="openAbout()" id="btn-about"
+          class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">About</button>
+      </div>
+    </div>
+    <div id="offline-banner" class="hidden mt-2 bg-amber-500 text-slate-950 text-xs font-bold text-center py-1 rounded">
+      📡 Offline - showing last saved data
     </div>
   </header>
 
-  <!-- 1. Hero Section -->
-  <section class="hero">
-    <div class="container hero-inner">
-      <span class="section-label">24/7 Online Turf Booking</span>
-      <h1>Squad up. Book your turf in seconds.</h1>
-      <p>
-        No endless calls or waiting around. Pick your slot, split the vibe with your crew, and hit the pitch—built for late-night games and weekend matches.
-      </p>
-      <div class="hero-actions">
-        <a href="#contact" class="btn btn-primary">Book A Turf</a>
-        <a href="#features" class="btn btn-outline">Explore Features</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. About / Value Section -->
-  <section id="why-us">
-    <div class="container">
-      <span class="section-label">Why rg turf</span>
-      <h2 class="section-title">Made for how you actually play.</h2>
-      <p class="section-subtitle">
-        Fast, transparent, and student-budget friendly—so you spend less time organizing and more time on the field.
-      </p>
-
-      <div class="value-grid">
-        <div class="value-item">
-          <div class="value-icon">01</div>
-          <h3>Instant Slot Booking</h3>
-          <p>Check live availability and lock in your match time in under 30 seconds from your phone.</p>
+  <!-- Main Views -->
+  <main class="max-w-5xl mx-auto pb-24">
+    <!-- TAB: MAP -->
+    <section id="view-map" class="space-y-3">
+      <div id="weather-status-card"
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-3 mx-3 mt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="overall-risk-badge"
+              class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">Risk: Low</span>
+            <span id="sim-badge"
+              class="hidden px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Simulated</span>
+          </div>
+          <button onclick="toggleDemoStorm()" id="btn-demo"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200">
+            ⛈️ Demo Storm OFF
+          </button>
         </div>
-        <div class="value-item">
-          <div class="value-icon">02</div>
-          <h3>Student-Friendly Rates</h3>
-          <p>Fair hourly pricing with zero hidden fees, plus off-peak deals perfect for college squads.</p>
-        </div>
-        <div class="value-item">
-          <div class="value-icon">03</div>
-          <h3>Night-Owl Ready</h3>
-          <p>Playing after classes or at midnight? Our floodlit pitches stay open late every single day.</p>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" id="lbl-cur">Current Rain</div>
+            <div class="text-base font-bold" id="val-cur">0.0 mm/h</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" id="lbl-24h">Next 24h Total</div>
+            <div class="text-base font-bold text-sky-600 dark:text-sky-400" id="val-24h">0.0 mm</div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2">
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" id="lbl-upd">Last Updated</div>
+            <div class="text-xs font-semibold mt-1" id="val-upd">Live</div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- 3. Offerings / Showcase -->
-  <section id="features">
-    <div class="container">
-      <span class="section-label">Turf Features</span>
-      <h2 class="section-title">Pro-grade pitches, zero compromises.</h2>
-      <p class="section-subtitle">
-        Every detail is dialed in for smooth gameplay, safety, and good vibes.
-      </p>
-
-      <div class="showcase-grid">
-        <div class="card">
-          <div>
-            <div class="card-tag">Surface</div>
-            <h3>FIFA-Grade Artificial Grass</h3>
-            <p>Shock-absorbent, high-density turf that gives you crisp ball roll and protects your knees during intense 5v5 or 7v7 matches.</p>
-          </div>
-          <div class="card-meta">5v5 &bull; 7v7 Formats</div>
+      <div class="relative border-y border-slate-200 dark:border-slate-800">
+        <div id="map"></div>
+        <div id="radar-ctrl"
+          class="hidden absolute bottom-3 left-3 z-[400] bg-slate-900/90 text-white px-3 py-1.5 rounded-full flex items-center gap-2 text-xs shadow">
+          <button onclick="toggleRadar()" id="btn-radar" class="font-bold text-sky-400">▶ Radar</button>
+          <span id="radar-time" class="text-slate-300"></span>
         </div>
-
-        <div class="card">
-          <div>
-            <div class="card-tag">Lighting</div>
-            <h3>Glare-Free LED Floodlights</h3>
-            <p>Stadium-level brightness for evening and late-night games—clear visibility without harsh shadows.</p>
-          </div>
-          <div class="card-meta">Open 6 AM – 1 AM</div>
-        </div>
-
-        <div class="card">
-          <div>
-            <div class="card-tag">Amenities</div>
-            <h3>Chill Zone &amp; Gear</h3>
-            <p>Clean changing rooms, chilled water stations, free parking, and quality bibs &amp; footballs ready at the desk.</p>
-          </div>
-          <div class="card-meta">Free Gear Included</div>
-        </div>
+        <div class="hidden"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- 4. Social Proof -->
-  <section id="reviews">
-    <div class="container">
-      <span class="section-label">Community</span>
-      <h2 class="section-title">Loved by campus squads.</h2>
-      <p class="section-subtitle">
-        Don’t just take our word for it—here’s what regular players say.
-      </p>
+      <!-- What-if Slider -->
+      <div id="weather-whatif-card"
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold">🎛️ <span id="lbl-whatif">What-If 24h Rainfall</span>: <span id="val-whatif"
+              class="text-sky-600">0 mm</span></span>
+          <button onclick="resetWhatIf()" id="btn-reset-whatif"
+            class="hidden text-xs text-sky-600 underline font-medium">Reset to Live</button>
+        </div>
+        <input type="range" id="whatif-slider" min="0" max="200" step="5" value="0" oninput="onWhatIf(this.value)"
+          class="w-full accent-sky-600 cursor-pointer" />
+        <div class="flex gap-1.5 flex-wrap my-2">
+          <button onclick="onWhatIf(0)"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">0 mm</button>
+          <button onclick="onWhatIf(40)"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">40 mm</button>
+          <button onclick="onWhatIf(80)"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">80 mm</button>
+          <button onclick="onWhatIf(140)"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">140 mm</button>
+          <button onclick="onWhatIf(200)"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">200 mm</button>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-3 mb-2" id="lbl-top5">Top 5 Risky Areas
+        </h3>
+        <div id="top5-list" class="space-y-2"></div>
+      </div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
 
-      <div class="testimonials-grid">
-        <div class="testimonial">
-          <p>“Booked a 10 PM slot right after our lab ended. Super smooth process and the turf quality is easily the best near campus.”</p>
-          <div class="author">
-            <div class="avatar">AR</div>
-            <div>
-              <div class="author-name">Aarav R.</div>
-              <div class="author-role">Engineering Student</div>
+    <!-- TAB: REPORT (3-Step Wizard + Dashboard) -->
+    <section id="view-report" class="hidden p-3 max-w-2xl mx-auto space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold">Report Drain / Monsoon Hazard</h2>
+          <span id="wiz-step-lbl" class="text-xs font-bold text-sky-600">Step 1 of 3</span>
+        </div>
+
+        <div id="wiz-step-1" class="space-y-3">
+          <p class="text-xs text-slate-500">1. Choose hazard type:</p>
+          <div id="wiz-types" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <button onclick="wizNext(2)" class="w-full py-2.5 bg-sky-600 text-white font-bold rounded-xl text-sm">Next:
+            Location →</button>
+        </div>
+
+        <div id="wiz-step-2" class="hidden space-y-3">
+          <p class="text-xs text-slate-500">2. Enter address/landmark or tap the map below to drop a pin:</p>
+          <input id="rep-address" type="text" placeholder="Enter street, landmark, or address..."
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <select id="rep-area"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm"></select>
+          <div id="report-map" class="w-full h-48 rounded-xl border border-slate-300 dark:border-slate-700 z-10"></div>
+          <div id="rep-pin-info"
+            class="hidden px-3 py-2 bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 rounded-lg text-xs text-sky-800 dark:text-sky-200 flex justify-between">
+            <span id="rep-pin-txt"></span>
+            <button onclick="clearPin()" class="font-bold">✕</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="wizNext(1)"
+              class="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold">←
+              Back</button>
+            <button onclick="wizNext(3)" class="flex-1 py-2.5 bg-sky-600 text-white font-bold rounded-xl text-sm">Next:
+              Details →</button>
+          </div>
+        </div>
+
+        <div id="wiz-step-3" class="hidden space-y-3">
+          <p class="text-xs text-slate-500">3. Add note &amp; optional photo:</p>
+          <textarea id="rep-note" rows="2" placeholder="e.g. Uncovered drain chamber near bus stop..."
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-semibold cursor-pointer bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">
+              📷 <span id="rep-photo-lbl">Attach Photo</span>
+              <input type="file" accept="image/*" onchange="handlePhoto(event)" class="hidden" />
+            </label>
+            <div class="flex gap-2">
+              <button onclick="wizNext(2)"
+                class="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold">←
+                Back</button>
+              <button onclick="submitReport()"
+                class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-lg text-xs">Submit Report</button>
             </div>
           </div>
         </div>
-
-        <div class="testimonial">
-          <p>“No more calling five different numbers to check if a pitch is free. We book our weekly Friday 7v7 here in two taps.”</p>
-          <div class="author">
-            <div class="avatar">MK</div>
-            <div>
-              <div class="author-name">Maya K.</div>
-              <div class="author-role">College Football Captain</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial">
-          <p>“Great lighting, clean vibe, and super affordable when you split it among 10 people. Definitely our go-to hangout spot.”</p>
-          <div class="author">
-            <div class="avatar">ZD</div>
-            <div>
-              <div class="author-name">Zaid D.</div>
-              <div class="author-role">Design Major</div>
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- 5. Contact / Footer -->
-  <footer id="contact" class="contact-section">
-    <div class="container">
-      <div class="contact-grid">
+      <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4">
+        <h3 class="text-sm font-bold mb-2">Hazard Dashboard</h3>
+        <div id="dash-counts" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2"></div>
+        <div id="dash-top-areas" class="text-xs text-slate-500"></div>
+      </div>
+
+      <div id="reports-list" class="space-y-2"></div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: HELP -->
+    <section id="view-help" class="hidden p-3 max-w-2xl mx-auto space-y-4">
+      <div
+        class="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl p-4 flex items-center justify-between gap-3">
         <div>
-          <span class="section-label">Book or Say Hi</span>
-          <h2 class="section-title">Ready to hit the pitch?</h2>
-          <p class="section-subtitle" style="margin-bottom: 32px;">
-            Drop your details to request a slot or ask about group &amp; tournament bookings.
-          </p>
+          <h2 class="text-base font-bold text-red-800 dark:text-red-300">Need Immediate Rescue?</h2>
+          <p class="text-xs text-red-700 dark:text-red-400">Share GPS location or call Jabalpur helplines.</p>
+        </div>
+        <button onclick="openSOS()"
+          class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-xl text-sm shadow">🚨
+          SOS</button>
+      </div>
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-sm font-bold">Nearest Shelters &amp; Hospitals</h3>
+        <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-medium">Sample data, verify before
+          real use</span>
+      </div>
+      <div id="shelters-list" class="space-y-2.5"></div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
 
-          <form class="contact-form" id="bookingForm">
-            <div class="form-group">
-              <label for="name">Your Name</label>
-              <input type="text" id="name" placeholder="e.g. Alex" required />
-            </div>
-            <div class="form-group">
-              <label for="email">Email or Phone</label>
-              <input type="text" id="email" placeholder="alex@college.edu" required />
-            </div>
-            <div class="form-group">
-              <label for="message">Preferred Date &amp; Time / Message</label>
-              <textarea id="message" rows="3" placeholder="Friday, 8 PM - 9 PM (5v5)" required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Book A Turf</button>
-            <p class="form-status" id="formStatus">Thanks! Your booking request has been received. We’ll confirm shortly.</p>
-          </form>
+    <!-- TAB: DONATE -->
+    <section id="view-donate" class="hidden p-3 max-w-2xl mx-auto space-y-4">
+      <div
+        class="bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold px-3 py-2 rounded-xl text-center">
+        ⚠️ Demo mode: no real payment is processed.
+      </div>
+      <div
+        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">Jabalpur Monsoon Relief Fund</h2>
+        <div id="causes-progress" class="space-y-3"></div>
+      </div>
+      <div id="donate-box"
+        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recent Donors</h3>
+        <div id="donors-list" class="space-y-1.5"></div>
+      </div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: FORECAST -->
+    <section id="view-forecast" class="hidden p-3 max-w-2xl mx-auto space-y-4">
+      <div
+        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold" id="fc-city-title">Jabalpur, Madhya Pradesh</h2>
+            <p class="text-xs text-slate-500" id="fc-time-sub">Loading weather...</p>
+          </div>
+          <select id="fc-city-select" onchange="onCityChange(this.value)"
+            class="rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold"></select>
         </div>
 
-        <div class="business-info">
-          <div class="info-block">
-            <h4>Location</h4>
-            <p>42 Campus Link Road, Sports Hub District</p>
-          </div>
-          <div class="info-block">
-            <h4>Hours</h4>
-            <p>Monday – Sunday: 6:00 AM – 1:00 AM</p>
-          </div>
-          <div class="info-block">
-            <h4>Contact</h4>
-            <p>hello@rgturf.com &bull; +1 (555) 234-5678</p>
-          </div>
-          <div class="info-block">
-            <h4>Follow Us</h4>
-            <div class="social-links" style="margin-top: 8px;">
-              <a href="#" aria-label="Instagram">Instagram</a>
-              <a href="#" aria-label="TikTok">TikTok</a>
-              <a href="#" aria-label="X">X / Twitter</a>
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl p-3">
+          <div class="flex items-center gap-3">
+            <span id="fc-cur-icon" class="text-4xl">☀️</span>
+            <div>
+              <div id="fc-cur-temp" class="text-3xl font-extrabold">--°C</div>
+              <div id="fc-cur-cond" class="text-xs text-slate-500">--</div>
             </div>
           </div>
+          <div class="text-right text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
+            <div>Precipitation: <b id="fc-cur-prec">--%</b></div>
+            <div>Humidity: <b id="fc-cur-hum">--%</b></div>
+            <div>Wind: <b id="fc-cur-wind">-- km/h</b></div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 border-b border-slate-200 dark:border-slate-700 text-xs font-bold">
+          <button onclick="setFcTab('temp')" id="fc-tab-temp"
+            class="pb-2 border-b-2 border-amber-500 text-amber-600">Temperature</button>
+          <button onclick="setFcTab('prec')" id="fc-tab-prec"
+            class="pb-2 border-b-2 border-transparent text-slate-500">Precipitation</button>
+          <button onclick="setFcTab('wind')" id="fc-tab-wind"
+            class="pb-2 border-b-2 border-transparent text-slate-500">Wind</button>
+        </div>
+        <div id="fc-hourly-strip" class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center text-xs"></div>
+
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">7-Day Forecast</h3>
+        <div id="forecast-list" class="space-y-2">
+          <div class="text-xs text-slate-400">Loading 7-day forecast...</div>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>&copy; 2026 rg turf. All rights reserved.</span>
-        <span>Built for the next gen of players.</span>
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold">🇮🇳 All India Weather &amp; Predictions</h3>
+          <button onclick="fetchAllIndia()" class="text-xs text-sky-600 font-semibold underline">Refresh</button>
+        </div>
+        <div id="india-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <div class="text-slate-400">Loading India cities...</div>
+        </div>
       </div>
-    </div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB: PREPARE -->
+    <section id="view-prepare" class="hidden p-3 max-w-2xl mx-auto space-y-4">
+      <div
+        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">📧 Email Alert Plan</h2>
+          <span id="alert-status-badge"
+            class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Subscribed
+            ✓</span>
+        </div>
+        <p class="text-xs text-slate-500">Get instant Jabalpur monsoon, flood risk, or waste collection alerts in your
+          inbox.</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="alert-email-input" type="email" placeholder="you@example.com"
+            class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <button onclick="saveAlertEmail()"
+            class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">Subscribe</button>
+          <button onclick="showSampleEmail()"
+            class="px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold rounded-lg">📩 Sample
+            Mail</button>
+        </div>
+        <div id="sample-email-box"
+          class="hidden bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs space-y-1">
+          <div class="flex justify-between items-center font-bold text-slate-700 dark:text-slate-200">
+            <span>Sample Alert Email Preview</span>
+            <button onclick="document.getElementById('sample-email-box').classList.add('hidden')"
+              class="text-slate-400">✕</button>
+          </div>
+          <div><b>To:</b> <span id="sample-to">citizen@jabalpur.in</span></div>
+          <div><b>Subject:</b> ⚠️ Monsoon Shield Alert: High Waterlogging Risk in Madan Mahal &amp; Garha</div>
+          <p class="text-slate-600 dark:text-slate-300 pt-1">Heavy rainfall (65 mm/24h) expected in Jabalpur. Avoid
+            Madan Mahal underpass and watch for uncovered drains. Nearest shelter: Wright Town Stadium.</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold">Monsoon Preparedness Checklist</h2>
+          <span id="prep-progress" class="text-xs font-bold text-emerald-600">0% Done</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button onclick="setPrepPhase('before')" id="prep-btn-before"
+            class="py-2 rounded-lg text-xs font-bold bg-sky-600 text-white">Before Flood</button>
+          <button onclick="setPrepPhase('during')" id="prep-btn-during"
+            class="py-2 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">During Flood</button>
+          <button onclick="setPrepPhase('after')" id="prep-btn-after"
+            class="py-2 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">After Flood</button>
+        </div>
+        <div id="prep-items" class="space-y-2.5"></div>
+      </div>
+      <div id="garbage-status-card"
+        class="hidden bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mx-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">Estimated Daily Garbage (Jabalpur)</div>
+            <div class="text-2xl font-extrabold text-emerald-600">~485 Tons / Day</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">High Waste Load</span>
+        </div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Top 5 Garbage Hotspots</h3>
+        <div id="garbage-top5" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer
+    class="text-center text-[11px] text-slate-500 py-4 pb-24 px-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 no-print">
+    Built for Jabalpur Hackathon. Sample vulnerability &amp; shelter data is illustrative.
   </footer>
 
+  <!-- Fixed SOS -->
+  <button onclick="openSOS()"
+    class="fixed bottom-20 right-4 z-[600] bg-red-600 hover:bg-red-700 text-white font-extrabold px-4 py-3 rounded-full shadow-lg border-2 border-white flex items-center gap-1.5 text-sm no-print">
+    🚨 <span id="lbl-sos">SOS</span>
+  </button>
+
+  <!-- Bottom Tab Bar -->
+  <nav
+    class="fixed bottom-0 inset-x-0 z-[500] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-around py-1.5 shadow-lg no-print">
+    <button onclick="switchTab('map')" id="tab-map"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-sky-600"><span
+        class="text-lg">🗺️</span><span id="t-map">Map</span></button>
+    <button onclick="switchTab('forecast')" id="tab-forecast"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-slate-500"><span
+        class="text-lg">🌤️</span><span id="t-for">Forecast</span></button>
+    <button onclick="switchTab('report')" id="tab-report"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-slate-500"><span
+        class="text-lg">⚠️</span><span id="t-rep">Report</span></button>
+    <button onclick="switchTab('help')" id="tab-help"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-slate-500"><span
+        class="text-lg">🏥</span><span id="t-hlp">Help</span></button>
+    <button onclick="switchTab('donate')" id="tab-donate"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-slate-500"><span
+        class="text-lg">🤝</span><span id="t-don">Donate</span></button>
+    <button onclick="switchTab('prepare')" id="tab-prepare"
+      class="flex flex-col items-center px-2 py-1 text-xs font-semibold text-slate-500"><span
+        class="text-lg">📋</span><span id="t-prp">Prepare</span></button>
+  </nav>
+
+  <!-- SOS Modal -->
+  <div id="sos-modal" class="hidden fixed inset-0 z-[1000] bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-extrabold text-red-600">🚨 Emergency SOS</h2>
+        <button onclick="closeSOS()" class="text-slate-400 font-bold text-lg">✕</button>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 text-xs">
+        <div class="font-semibold">Your Coordinates:</div>
+        <div id="sos-coords" class="font-mono text-sm font-bold mt-0.5">23.18150, 79.98640</div>
+        <div id="sos-loc-msg" class="text-amber-600 mt-1"></div>
+      </div>
+      <a id="sos-wa" href="#" target="_blank"
+        class="block w-full text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+        📲 Share Location via WhatsApp
+      </a>
+      <div class="grid grid-cols-2 gap-2 text-center text-sm font-bold text-white">
+        <a href="tel:112" class="py-2.5 rounded-xl bg-red-600">📞 112 Emergency</a>
+        <a href="tel:108" class="py-2.5 rounded-xl bg-sky-600">🚑 108 Ambulance</a>
+        <a href="tel:101" class="py-2.5 rounded-xl bg-orange-600">🚒 101 Fire</a>
+        <a href="tel:1077" class="py-2.5 rounded-xl bg-slate-800">🏛️ 1077 Disaster</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="about-modal" class="hidden fixed inset-0 z-[1000] bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="text-base font-extrabold">About Project Monsoon Shield</h2>
+        <button onclick="closeAbout()" class="text-slate-400 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Municipal documents identify drainage challenges in Jabalpur, and reports have highlighted uncovered drainage
+        chambers becoming hazardous during the monsoon.
+      </p>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Project Monsoon Shield combines live Open-Meteo rainfall &amp; RainViewer radar, a "What-If" flood risk
+        simulator, crowdsourced drain/manhole hazard reporting, one-tap SOS &amp; shelter finder, and preparedness
+        checklists.
+      </p>
+      <button onclick="closeAbout()"
+        class="w-full py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"
+    class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[1100] bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+  </div>
+
   <script>
-    document.getElementById('bookingForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const status = document.getElementById('formStatus');
-      status.style.display = 'block';
-      this.reset();
-    });
+    const JABALPUR = [23.1815, 79.9864];
+    const AREAS = [
+      { id: 'napier', name: 'Napier Town', lat: 23.1667, lng: 79.9333, vuln: 0.72, reason: 'Dense commercial drains & flat gradient' },
+      { id: 'wright', name: 'Wright Town', lat: 23.1620, lng: 79.9260, vuln: 0.78, reason: 'Low-lying pockets near stadium & older storm lines' },
+      { id: 'garha', name: 'Garha', lat: 23.1650, lng: 79.8950, vuln: 0.85, reason: 'Proximity to nallahs & heavy runoff from slopes' },
+      { id: 'ranjhi', name: 'Ranjhi', lat: 23.1950, lng: 80.0250, vuln: 0.68, reason: 'Industrial runoff & clogged roadside culverts' },
+      { id: 'madan', name: 'Madan Mahal', lat: 23.1530, lng: 79.9150, vuln: 0.90, reason: 'Hillside runoff + underpass waterlogging' },
+      { id: 'vijay', name: 'Vijay Nagar', lat: 23.1880, lng: 79.9120, vuln: 0.60, reason: 'Rapidly expanding concrete cover, medium drainage' },
+      { id: 'sadar', name: 'Sadar', lat: 23.1580, lng: 79.9530, vuln: 0.52, reason: 'Cantonment drainage, moderate localized pooling' },
+      { id: 'gorakhpur', name: 'Gorakhpur', lat: 23.1480, lng: 79.9300, vuln: 0.82, reason: 'Narrow market drains & uncovered chamber risks' },
+      { id: 'adhartal', name: 'Adhartal', lat: 23.2150, lng: 79.9550, vuln: 0.76, reason: 'Low-lying tank overflow & highway waterlogging' },
+      { id: 'tilwara', name: 'Tilwara', lat: 23.1150, lng: 79.8750, vuln: 0.88, reason: 'Narmada backwater & low riverbank elevation' },
+      { id: 'shakti', name: 'Shakti Nagar', lat: 23.1550, lng: 79.9050, vuln: 0.74, reason: 'Sloped runoff collecting at junction points' },
+      { id: 'katangi', name: 'Katangi Road', lat: 23.2050, lng: 79.9200, vuln: 0.80, reason: 'Highway shoulder flooding & blocked side drains' }
+    ];
+    const HAZARDS = [
+      { id: 'open_manhole', label: 'Open manhole', color: '#dc2626', icon: '🕳️' },
+      { id: 'uncovered_drain', label: 'Uncovered drain chamber', color: '#ea580c', icon: '⚠️' },
+      { id: 'waterlogging', label: 'Waterlogging', color: '#2563eb', icon: '🌊' },
+      { id: 'blocked_drain', label: 'Blocked drain', color: '#ca8a04', icon: '🚧' },
+      { id: 'fallen_tree', label: 'Fallen tree/wire', color: '#7c3aed', icon: '⚡' }
+    ];
+    const SHELTERS = [
+      { name: 'NSCB Medical College Hospital', type: 'Hospital', area: 'Garha', lat: 23.1510, lng: 79.8825, phone: '0761-2370951' },
+      { name: 'Victoria District Hospital', type: 'Hospital', area: 'Napier Town', lat: 23.1695, lng: 79.9370, phone: '0761-2622022' },
+      { name: 'Wright Town Stadium Relief Camp', type: 'Shelter', area: 'Wright Town', lat: 23.1610, lng: 79.9240, phone: '0761-2400100' },
+      { name: 'Ranjhi Community Hall', type: 'Shelter', area: 'Ranjhi', lat: 23.1965, lng: 80.0230, phone: '0761-2330411' },
+      { name: 'Adhartal Krishi Kendra Relief Point', type: 'Relief Point', area: 'Adhartal', lat: 23.2130, lng: 79.9580, phone: '0761-2681122' },
+      { name: 'Sadar Cantonment Relief Center', type: 'Shelter', area: 'Sadar', lat: 23.1570, lng: 79.9540, phone: '0761-2620555' },
+      { name: 'Gorakhpur Civic Center', type: 'Relief Point', area: 'Gorakhpur', lat: 23.1490, lng: 79.9290, phone: '0761-2410777' }
+    ];
+    const CAUSES = [
+      { id: 'food', name: 'Emergency food and water kits', goal: 50000 },
+      { id: 'boats', name: 'Rescue boats and pumps', goal: 120000 },
+      { id: 'drains', name: 'Drain cleaning and repair fund', goal: 80000 },
+      { id: 'shelter', name: 'Shelter supplies', goal: 60000 }
+    ];
+    const CHECKLIST = {
+      before: [
+        'Pack emergency kit (torch, power bank, first-aid, dry food, 3L water/person).',
+        'Save Jabalpur emergency numbers (112, 108, 1077) on speed dial.',
+        'Keep important documents in waterproof zip pouches.',
+        'Report uncovered drain chambers or open manholes in your lane.'
+      ],
+      during: [
+        'Switch off main electrical supply if water enters ground floor.',
+        'Never wade or drive through flooded streets—hidden open drains are fatal.',
+        'Stay away from fallen power lines and flooded underpasses.',
+        'Move to higher floors or nearest verified relief shelter if water rises.'
+      ],
+      after: [
+        'Boil or chlorinate drinking water until municipal supply is declared safe.',
+        'Check walls, wiring, and gas lines before turning power back on.',
+        'Avoid stagnant water to prevent dengue and waterborne infections.',
+        'Report damaged roads or blocked drains on Monsoon Shield.'
+      ]
+    };
+
+    const state = {
+      tab: 'map',
+      lang: localStorage.getItem('ms_lang') || 'en',
+      dark: localStorage.getItem('ms_dark') === '1',
+      demoStorm: false,
+      whatIf: null,
+      weather: JSON.parse(localStorage.getItem('ms_weather') || 'null'),
+      lastUpd: localStorage.getItem('ms_weather_time') || 'Live',
+      reports: JSON.parse(localStorage.getItem('ms_reports') || 'null') || [
+        { id: 'r1', type: 'uncovered_drain', area: 'Gorakhpur', lat: 23.1485, lng: 79.9312, note: 'Uncovered storm drain chamber near main market crossing.', upvotes: 14, resolved: false },
+        { id: 'r2', type: 'waterlogging', area: 'Madan Mahal', lat: 23.1535, lng: 79.9160, note: 'Knee-deep water near underpass after 40 mins of rain.', upvotes: 21, resolved: false },
+        { id: 'r3', type: 'open_manhole', area: 'Wright Town', lat: 23.1628, lng: 79.9275, note: 'Missing manhole lid beside footpath.', upvotes: 9, resolved: false }
+      ],
+      donations: JSON.parse(localStorage.getItem('ms_donations') || 'null') || [
+        { id: 'd1', causeId: 'drains', amount: 1000, name: 'Ananya S.' },
+        { id: 'd2', causeId: 'food', amount: 500, name: 'Rohan V.' },
+        { id: 'd3', causeId: 'boats', amount: 2500, name: 'Jabalpur Youth Club' }
+      ],
+      checklist: JSON.parse(localStorage.getItem('ms_checklist') || '{}'),
+      prepPhase: 'before',
+      wizType: HAZARDS[0].id,
+      pendingPin: null,
+      photoB64: '',
+      donCause: CAUSES[0].id,
+      donAmt: 500,
+      donStep: 'form',
+      lastReceipt: null
+    };
+
+    let map, reportMap, reportPinMarker, circleLayer, markerLayer, radarLayer, radarFrames = [], radarHost = 'https://tilecache.rainviewer.com', radarIdx = 0, radarTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function riskInfo(score) {
+      if (score >= 80) return { label: 'Severe', color: '#dc2626', cls: 'bg-red-600 text-white' };
+      if (score >= 45) return { label: 'High', color: '#ea580c', cls: 'bg-orange-500 text-white' };
+      if (score >= 20) return { label: 'Moderate', color: '#eab308', cls: 'bg-yellow-400 text-slate-900' };
+      return { label: 'Low', color: '#16a34a', cls: 'bg-emerald-600 text-white' };
+    }
+
+    function initMap() {
+      map = L.map('map').setView(JABALPUR, 12);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxNativeZoom: 17, maxZoom: 19 }).addTo(map);
+      circleLayer = L.layerGroup().addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+    }
+
+    function initReportMap() {
+      if (reportMap) {
+        setTimeout(() => reportMap.invalidateSize(), 100);
+        return;
+      }
+      reportMap = L.map('report-map').setView(JABALPUR, 13);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxNativeZoom: 17, maxZoom: 19 }).addTo(reportMap);
+      reportMap.on('click', (e) => {
+        state.pendingPin = e.latlng;
+        if (reportPinMarker) {
+          reportPinMarker.setLatLng(e.latlng);
+        } else {
+          reportPinMarker = L.marker(e.latlng).addTo(reportMap);
+        }
+        document.getElementById('rep-pin-info').classList.remove('hidden');
+        document.getElementById('rep-pin-txt').textContent = `📍 Pin: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
+      });
+      setTimeout(() => reportMap.invalidateSize(), 100);
+    }
+
+    async function fetchWeather() {
+      try {
+        const lats = AREAS.map(a => a.lat).join(',');
+        const lngs = AREAS.map(a => a.lng).join(',');
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&hourly=precipitation&forecast_days=2&timezone=auto`);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : [data];
+        state.weather = AREAS.map((a, i) => {
+          const prec = (arr[i] || arr[0])?.hourly?.precipitation || [];
+          return { id: a.id, current: prec[0] ?? 0, next24: Number(prec.slice(0, 24).reduce((s, v) => s + (v || 0), 0).toFixed(1)) };
+        });
+        state.lastUpd = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem('ms_weather', JSON.stringify(state.weather));
+        localStorage.setItem('ms_weather_time', state.lastUpd);
+        renderMapData();
+      } catch { }
+    }
+
+    function fetchRadar() {
+      fetch('https://api.rainviewer.com/public/weather-maps.json')
+        .then(r => r.json())
+        .then(d => {
+          if (d?.host) radarHost = d.host;
+          const frames = [...(d?.radar?.past || []).slice(-6), ...(d?.radar?.nowcast || []).slice(0, 3)];
+          if (frames.length) {
+            radarFrames = frames;
+            radarIdx = frames.length - 1;
+            document.getElementById('radar-ctrl').classList.remove('hidden');
+            updateRadarLayer();
+          }
+        }).catch(() => { });
+    }
+
+    function updateRadarLayer() {
+      if (!radarFrames.length) return;
+      const f = radarFrames[radarIdx];
+      if (radarLayer) map.removeLayer(radarLayer);
+      radarLayer = L.tileLayer(`${radarHost}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0.55, maxNativeZoom: 7, maxZoom: 19 }).addTo(map);
+      document.getElementById('radar-time').textContent = new Date(f.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toggleRadar() {
+      const btn = document.getElementById('btn-radar');
+      if (radarTimer) {
+        clearInterval(radarTimer);
+        radarTimer = null;
+        btn.textContent = '▶ Radar';
+      } else {
+        btn.textContent = '⏸ Pause';
+        radarTimer = setInterval(() => {
+          radarIdx = (radarIdx + 1) % radarFrames.length;
+          updateRadarLayer();
+        }, 900);
+      }
+    }
+
+    function renderMapData() {
+      circleLayer.clearLayers();
+      const stats = AREAS.map((a, idx) => {
+        const w = state.weather?.find(x => x.id === a.id);
+        const cur = state.demoStorm ? 18.5 + (idx % 4) * 3.2 : (w?.current ?? 0);
+        const n24 = state.whatIf !== null ? state.whatIf : (state.demoStorm ? 95 + (idx % 5) * 18 : (w?.next24 ?? 0));
+        const score = Number((n24 * a.vuln).toFixed(1));
+        return { ...a, cur, n24, score, risk: riskInfo(score) };
+      });
+
+      stats.forEach((a, idx) => {
+        const isG = state.mode === 'garbage';
+        const tons = 48 - (idx % 5) * 6;
+        const gColor = tons >= 42 ? '#dc2626' : tons >= 34 ? '#ea580c' : '#16a34a';
+        const col = isG ? gColor : a.risk.color;
+        const pop = isG
+          ? `<b>${a.name}</b><br/>Estimated Garbage: <b>~${tons} Tons/day</b>`
+          : `<b>${a.name}</b><br/>24h Rain: ${a.n24.toFixed(1)} mm<br/>Risk: <b>${a.risk.label}</b> (${a.score})<br/><small>${a.reason}</small>`;
+        L.circle([a.lat, a.lng], { radius: 1100, color: col, fillColor: col, fillOpacity: 0.28, weight: 1.5 })
+          .bindPopup(pop)
+          .addTo(circleLayer);
+      });
+
+      const avgCur = (stats.reduce((s, a) => s + a.cur, 0) / stats.length).toFixed(1);
+      const avg24 = (stats.reduce((s, a) => s + a.n24, 0) / stats.length).toFixed(1);
+      const maxRisk = riskInfo(Math.max(...stats.map(a => a.score)));
+
+      document.getElementById('val-cur').textContent = `${avgCur} mm/h`;
+      document.getElementById('val-24h').textContent = `${avg24} mm`;
+      document.getElementById('val-upd').textContent = state.lastUpd;
+      const badge = document.getElementById('overall-risk-badge');
+      badge.textContent = `Risk: ${maxRisk.label}`;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${maxRisk.cls}`;
+
+      document.getElementById('val-whatif').textContent = `${state.whatIf ?? avg24} mm`;
+      document.getElementById('whatif-slider').value = state.whatIf ?? Number(avg24);
+      document.getElementById('btn-reset-whatif').classList.toggle('hidden', state.whatIf === null);
+
+      const top5 = [...stats].sort((a, b) => b.score - a.score).slice(0, 5);
+      document.getElementById('top5-list').innerHTML = top5.map(a => `
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-lg px-3 py-2 border border-slate-100 dark:border-slate-700">
+          <div><div class="text-sm font-semibold">${a.name}</div><div class="text-[11px] text-slate-500">${a.reason}</div></div>
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${a.risk.cls}">${a.risk.label}</span>
+        </div>
+      `).join('');
+
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      markerLayer.clearLayers();
+      state.reports.forEach(r => {
+        const m = [...HAZARDS, ...GARBAGE_HAZARD].find(h => h.id === r.type) || HAZARDS[0];
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="background:${r.resolved ? '#64748b' : m.color};width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-size:14px;">${m.icon}</div>`,
+          iconSize: [28, 28], iconAnchor: [14, 14]
+        });
+        L.marker([r.lat, r.lng], { icon })
+          .bindPopup(`<b>${m.icon} ${m.label}</b><br/>${r.area}<p style="margin:4px 0">${r.note}</p>${r.photo ? `<img src="${r.photo}" style="width:100%;height:80px;object-fit:cover;border-radius:6px;margin-bottom:4px"/>` : ''}<button onclick="upvote('${r.id}')" style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:6px;font-weight:600;margin-right:4px">👍 Me too (${r.upvotes})</button>${!r.resolved ? `<button onclick="resolveRep('${r.id}')" style="background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px;font-weight:600">✓ Resolve</button>` : ''}`)
+          .addTo(markerLayer);
+      });
+    }
+
+    function toggleDemoStorm() {
+      state.demoStorm = !state.demoStorm;
+      state.whatIf = null;
+      document.getElementById('btn-demo').textContent = `⛈️ Demo Storm ${state.demoStorm ? 'ON' : 'OFF'}`;
+      document.getElementById('sim-badge').classList.toggle('hidden', !state.demoStorm);
+      renderMapData();
+    }
+    function onWhatIf(v) { state.whatIf = Number(v); renderMapData(); }
+    function resetWhatIf() { state.whatIf = null; renderMapData(); }
+
+    // Report Wizard
+    function initReportUI() {
+      const list = state.mode === 'garbage' ? GARBAGE_HAZARD : HAZARDS;
+      document.getElementById('wiz-types').innerHTML = list.map(h => `
+        <button type="button" onclick="selectWizType('${h.id}')" id="wt-${h.id}" class="p-2.5 rounded-xl border text-left text-xs font-bold flex items-center gap-2 ${state.wizType === h.id ? 'border-sky-600 bg-sky-50 dark:bg-sky-900/30' : 'border-slate-200 dark:border-slate-700'}">
+          <span class="text-base">${h.icon}</span> ${h.label}
+        </button>
+      `).join('');
+      document.getElementById('rep-area').innerHTML = AREAS.map(a => `<option value="${a.name}">${a.name}</option>`).join('');
+    }
+    function selectWizType(id) { state.wizType = id; initReportUI(); }
+    function wizNext(step) {
+      [1, 2, 3].forEach(s => document.getElementById(`wiz-step-${s}`).classList.toggle('hidden', s !== step));
+      document.getElementById('wiz-step-lbl').textContent = `Step ${step} of 3`;
+      if (step === 2) initReportMap();
+      if (state.pendingPin) {
+        document.getElementById('rep-pin-info').classList.remove('hidden');
+        document.getElementById('rep-pin-txt').textContent = `📍 Pin: ${state.pendingPin.lat.toFixed(4)}, ${state.pendingPin.lng.toFixed(4)}`;
+      }
+    }
+    function clearPin() {
+      state.pendingPin = null;
+      if (reportPinMarker && reportMap) {
+        reportMap.removeLayer(reportPinMarker);
+        reportPinMarker = null;
+      }
+      document.getElementById('rep-pin-info').classList.add('hidden');
+    }
+    function handlePhoto(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const s = Math.min(1, 320 / img.width);
+          c.width = img.width * s; c.height = img.height * s;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          state.photoB64 = c.toDataURL('image/jpeg', 0.6);
+          document.getElementById('rep-photo-lbl').textContent = 'Photo attached ✓';
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function submitReport() {
+      const note = document.getElementById('rep-note').value.trim();
+      const addr = document.getElementById('rep-address').value.trim();
+      if (!note) return toast('Please add details');
+      const area = document.getElementById('rep-area').value;
+      const aObj = AREAS.find(a => a.name === area) || AREAS[0];
+      state.reports.unshift({
+        id: 'r_' + Date.now(), type: state.wizType, area: addr ? `${area} (${addr})` : area,
+        lat: state.pendingPin ? state.pendingPin.lat : aObj.lat + (Math.random() - 0.5) * 0.005,
+        lng: state.pendingPin ? state.pendingPin.lng : aObj.lng + (Math.random() - 0.5) * 0.005,
+        note, photo: state.photoB64, upvotes: 1, resolved: false
+      });
+      localStorage.setItem('ms_reports', JSON.stringify(state.reports));
+      document.getElementById('rep-note').value = '';
+      document.getElementById('rep-address').value = '';
+      state.photoB64 = '';
+      document.getElementById('rep-photo-lbl').textContent = 'Attach Photo';
+      clearPin();
+      wizNext(1);
+      renderReports();
+      renderMapMarkers();
+      toast('Hazard reported!');
+    }
+    function upvote(id) {
+      state.reports = state.reports.map(r => r.id === id ? { ...r, upvotes: r.upvotes + 1 } : r);
+      localStorage.setItem('ms_reports', JSON.stringify(state.reports));
+      renderReports(); renderMapMarkers();
+    }
+    function resolveRep(id) {
+      state.reports = state.reports.map(r => r.id === id ? { ...r, resolved: true } : r);
+      localStorage.setItem('ms_reports', JSON.stringify(state.reports));
+      renderReports(); renderMapMarkers();
+    }
+    function renderReports() {
+      document.getElementById('dash-counts').innerHTML = HAZARDS.map(h => `
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2 border border-slate-100 dark:border-slate-700 flex justify-between text-xs">
+          <span>${h.icon} ${h.label}</span><b>${state.reports.filter(r => r.type === h.id && !r.resolved).length}</b>
+        </div>
+      `).join('');
+      const amap = {};
+      state.reports.forEach(r => amap[r.area] = (amap[r.area] || 0) + 1);
+      document.getElementById('dash-top-areas').innerHTML = `<b>Most reported:</b> ${Object.entries(amap).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} (${v})`).join(' • ')}`;
+      document.getElementById('reports-list').innerHTML = state.reports.map(r => {
+        const m = [...HAZARDS, ...GARBAGE_HAZARD].find(h => h.id === r.type) || HAZARDS[0];
+        return `<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3 shadow-sm ${r.resolved ? 'opacity-60' : ''}">
+          <div class="flex justify-between text-xs"><span class="font-bold" style="color:${m.color}">${m.icon} ${m.label} • ${r.area}</span>${r.resolved ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold">Resolved</span>' : ''}</div>
+          <p class="text-sm mt-1">${r.note}</p>
+          ${r.photo ? `<img src="${r.photo}" class="mt-2 h-24 rounded-lg object-cover border" />` : ''}
+          <div class="flex gap-2 mt-2">
+            <button onclick="upvote('${r.id}')" class="px-2.5 py-1 bg-sky-50 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 rounded-lg text-xs font-semibold">👍 Me too (${r.upvotes})</button>
+            ${!r.resolved ? `<button onclick="resolveRep('${r.id}')" class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold">✓ Mark Resolved</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Help & SOS
+    function haversine(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    const DISPOSAL_POINTS = [
+      { name: 'Wright Town Dry Waste & Recycling Hub', type: 'Recycling', area: 'Wright Town', lat: 23.1625, lng: 79.9255, phone: '0761-2401200' },
+      { name: 'Gorakhpur Plastic & E-Waste Drop-off', type: 'E-Waste / Plastic', area: 'Gorakhpur', lat: 23.1495, lng: 79.9310, phone: '0761-2410888' },
+      { name: 'Garha Composting & Organic Pit', type: 'Composting', area: 'Garha', lat: 23.1640, lng: 79.8970, phone: '0761-2371100' },
+      { name: 'Sadar Clean-Bin Transfer Point', type: 'Disposal Bin', area: 'Sadar', lat: 23.1585, lng: 79.9520, phone: '0761-2620999' },
+      { name: 'Ranjhi Municipal Waste Center', type: 'Disposal Bin', area: 'Ranjhi', lat: 23.1940, lng: 80.0210, phone: '0761-2330777' },
+      { name: 'Adhartal Segregation & Scrap Hub', type: 'Recycling', area: 'Adhartal', lat: 23.2110, lng: 79.9560, phone: '0761-2681444' },
+      { name: 'Kathonda Waste-to-Energy Plant', type: 'Main Plant', area: 'Katangi Road', lat: 23.2180, lng: 79.9150, phone: '0761-2689000' }
+    ];
+    function renderShelters(lat = JABALPUR[0], lng = JABALPUR[1]) {
+      const isG = state.mode === 'garbage';
+      const src = isG ? DISPOSAL_POINTS : SHELTERS;
+      const allSorted = src.map(s => ({ ...s, d: haversine(lat, lng, s.lat, s.lng) })).sort((a, b) => a.d - b.d);
+      const nearby = allSorted.filter(s => s.d <= 5);
+      const list = nearby.length ? nearby : allSorted.slice(0, 4);
+      document.querySelector('#view-help h3').textContent = isG ? 'Nearby Garbage Disposal & Recycling Points' : 'Nearby Shelters & Hospitals';
+      document.getElementById('shelters-list').innerHTML = list.map(s => `
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2"><span class="text-xs font-bold px-2 py-0.5 rounded ${isG ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">${s.type}</span><span class="text-xs text-slate-500">${s.d.toFixed(1)} km</span></div>
+            <div class="font-bold text-sm mt-1">${s.name}</div>
+            <div class="text-xs text-slate-500">${s.area} • 📞 ${s.phone}</div>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" class="shrink-0 px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg">Directions →</a>
+        </div>
+      `).join('');
+    }
+    function openSOS() {
+      document.getElementById('sos-modal').classList.remove('hidden');
+      const setLoc = (la, ln, msg = '') => {
+        document.getElementById('sos-coords').textContent = `${la.toFixed(5)}, ${ln.toFixed(5)}`;
+        document.getElementById('sos-loc-msg').textContent = msg;
+        const link = `https://maps.google.com/?q=${la.toFixed(5)},${ln.toFixed(5)}`;
+        document.getElementById('sos-wa').href = `https://wa.me/?text=${encodeURIComponent('🚨 SOS! I need flood help in Jabalpur. Location: ' + link)}`;
+      };
+      setLoc(JABALPUR[0], JABALPUR[1], 'Fetching GPS...');
+      navigator.geolocation?.getCurrentPosition(p => setLoc(p.coords.latitude, p.coords.longitude, ''), () => setLoc(JABALPUR[0], JABALPUR[1], 'Using Jabalpur center'));
+    }
+    function closeSOS() { document.getElementById('sos-modal').classList.add('hidden'); }
+
+    // Donate
+    function renderDonate() {
+      const totals = {};
+      state.donations.forEach(d => totals[d.causeId] = (totals[d.causeId] || 0) + Number(d.amount));
+      document.getElementById('causes-progress').innerHTML = CAUSES.map(c => {
+        const r = totals[c.id] || 0, pct = Math.min(100, Math.round(r / c.goal * 100));
+        return `<div class="space-y-1"><div class="flex justify-between text-xs font-semibold"><span>${c.name}</span><span class="text-sky-600">₹${r.toLocaleString()} / ₹${c.goal.toLocaleString()}</span></div><div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-600" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      const box = document.getElementById('donate-box');
+      if (state.donStep === 'form') {
+        box.innerHTML = `
+          <h3 class="text-sm font-bold">Make a Simulated Contribution</h3>
+          <select id="don-cause" onchange="state.donCause=this.value" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm">${CAUSES.map(c => `<option value="${c.id}" ${c.id === state.donCause ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
+          <div class="grid grid-cols-4 gap-2">
+            ${[100, 500, 1000].map(a => `<button onclick="state.donAmt=${a};renderDonate()" class="py-2 rounded-lg text-sm font-bold border ${state.donAmt === a ? 'bg-sky-600 text-white border-sky-600' : 'border-slate-200 dark:border-slate-700'}">₹${a}</button>`).join('')}
+            <input type="number" placeholder="Custom" onchange="state.donAmt=Number(this.value)||500" class="rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-2 py-2 text-sm text-center" />
+          </div>
+          <input id="don-name" type="text" placeholder="Your Name (optional)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <button onclick="state.donName=document.getElementById('don-name').value;state.donStep='upi';renderDonate()" class="w-full py-2.5 bg-sky-600 text-white font-bold rounded-xl text-sm">Proceed to Donate ₹${state.donAmt}</button>
+        `;
+      } else if (state.donStep === 'upi') {
+        box.innerHTML = `
+          <div class="text-center space-y-3">
+            <h3 class="text-base font-bold">Scan &amp; Pay via UPI</h3>
+            <img src="file:///C:/Users/Documents/.gemini/antigravity/brain/2d9800d0-3c52-4d2e-a200-b5cff094fc94/.user_uploaded/media_1796710334492_230384d4.jpg" alt="UPI QR Code" class="mx-auto w-44 h-44 rounded-xl border border-slate-200 object-contain bg-white p-1" />
+            <div class="text-lg font-extrabold">₹${state.donAmt}</div>
+            <div class="flex gap-2">
+              <button onclick="state.donStep='form';renderDonate()" class="flex-1 py-2.5 rounded-xl border text-sm font-semibold">Back</button>
+              <button onclick="payDemo(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">Confirm Payment</button>
+            </div>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="text-center space-y-3">
+            <div class="text-3xl">✅</div><h3 class="text-base font-bold text-emerald-600">Thank You!</h3>
+            <div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-3 text-xs text-left border"><b>Receipt:</b> ${state.lastReceipt.id}<br/><b>Donor:</b> ${state.lastReceipt.name}<br/><b>Amount:</b> ₹${state.lastReceipt.amount}</div>
+            <div class="flex gap-2 justify-center no-print"><button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">🖨️ Print</button><button onclick="state.donStep='form';renderDonate()" class="px-4 py-2 bg-sky-600 text-white rounded-lg text-xs font-bold">Donate Again</button></div>
+          </div>`;
+      }
+      document.getElementById('donors-list').innerHTML = state.donations.slice(0, 6).map(d => `<div class="flex justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800"><span>${d.name}</span><b class="text-emerald-600">₹${d.amount}</b></div>`).join('');
+    }
+    function payDemo(btn) {
+      btn.textContent = 'Processing...'; btn.disabled = true;
+      setTimeout(() => {
+        const entry = { id: 'TXN' + Date.now().toString().slice(-5), causeId: state.donCause, amount: state.donAmt, name: state.donName?.trim() || 'Anonymous' };
+        state.donations.unshift(entry);
+        localStorage.setItem('ms_donations', JSON.stringify(state.donations));
+        state.lastReceipt = entry; state.donStep = 'success'; renderDonate();
+      }, 1500);
+    }
+
+    // Prepare
+    function setPrepPhase(p) {
+      state.prepPhase = p;
+      ['before', 'during', 'after'].forEach(k => {
+        document.getElementById(`prep-btn-${k}`).className = `py-2 rounded-lg text-xs font-bold ${k === p ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`;
+      });
+      renderPrep();
+    }
+    function renderPrep() {
+      const isG = state.mode === 'garbage';
+      const src = isG ? WASTE_CHECKLIST : CHECKLIST;
+      const items = src[state.prepPhase];
+      const prefix = isG ? 'w_' : '';
+      const total = Object.values(src).flat().length;
+      const done = Object.keys(src).reduce((s, ph) => s + src[ph].filter((_, i) => state.checklist[`${prefix}${ph}_${i}`]).length, 0);
+      document.getElementById('prep-progress').textContent = `${Math.round(done / total * 100)}% Done`;
+      document.getElementById('prep-btn-before').textContent = isG ? (state.lang === 'hi' ? 'घर पर' : 'At Home') : (state.lang === 'hi' ? 'बाढ़ से पहले' : 'Before Flood');
+      document.getElementById('prep-btn-during').textContent = isG ? (state.lang === 'hi' ? 'बाहर' : 'Outdoors') : (state.lang === 'hi' ? 'बाढ़ के दौरान' : 'During Flood');
+      document.getElementById('prep-btn-after').textContent = isG ? (state.lang === 'hi' ? 'समुदाय' : 'Community') : (state.lang === 'hi' ? 'बाढ़ के बाद' : 'After Flood');
+      document.getElementById('prep-items').innerHTML = items.map((txt, i) => {
+        const k = `${prefix}${state.prepPhase}_${i}`, chk = !!state.checklist[k];
+        return `<label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${chk ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}"><input type="checkbox" ${chk ? 'checked' : ''} onchange="togglePrep('${k}')" class="mt-0.5 h-4 w-4 accent-emerald-600"/><span class="text-sm ${chk ? 'line-through text-slate-500' : ''}">${txt}</span></label>`;
+      }).join('');
+    }
+    function togglePrep(k) { state.checklist[k] = !state.checklist[k]; localStorage.setItem('ms_checklist', JSON.stringify(state.checklist)); renderPrep(); }
+
+    function saveAlertEmail() {
+      const email = document.getElementById('alert-email-input').value.trim();
+      if (!email || !email.includes('@')) return toast('Enter a valid email');
+      localStorage.setItem('ms_alert_email', email);
+      document.getElementById('alert-status-badge').classList.remove('hidden');
+      toast('Subscribed to email alerts!');
+    }
+    function showSampleEmail() {
+      const email = document.getElementById('alert-email-input').value.trim() || localStorage.getItem('ms_alert_email') || 'citizen@jabalpur.in';
+      document.getElementById('sample-to').textContent = email;
+      document.getElementById('sample-email-box').classList.remove('hidden');
+      const subj = encodeURIComponent('⚠️ Monsoon Shield Alert: High Waterlogging Risk in Jabalpur');
+      const body = encodeURIComponent('Heavy rainfall (65 mm/24h) expected in Jabalpur. Avoid Madan Mahal underpass and watch for uncovered drains. Nearest shelter: Wright Town Stadium.');
+      window.location.href = `mailto:${email}?subject=${subj}&body=${body}`;
+      toast('Opened email draft & preview');
+    }
+    (function initAlertEmail() {
+      const saved = localStorage.getItem('ms_alert_email');
+      if (saved) {
+        document.getElementById('alert-email-input').value = saved;
+        document.getElementById('alert-status-badge').classList.remove('hidden');
+      }
+    })();
+
+    const INDIA_CITIES = [
+      { name: 'Jabalpur, MP', lat: 23.1815, lng: 79.9864 },
+      { name: 'Bhopal, MP', lat: 23.2599, lng: 77.4126 },
+      { name: 'Indore, MP', lat: 22.7196, lng: 75.8577 },
+      { name: 'Delhi, DL', lat: 28.6139, lng: 77.2090 },
+      { name: 'Mumbai, MH', lat: 19.0760, lng: 72.8777 },
+      { name: 'Bengaluru, KA', lat: 12.9716, lng: 77.5946 },
+      { name: 'Chennai, TN', lat: 13.0827, lng: 80.2707 },
+      { name: 'Kolkata, WB', lat: 22.5726, lng: 88.3639 },
+      { name: 'Hyderabad, TS', lat: 17.3850, lng: 78.4867 },
+      { name: 'Pune, MH', lat: 18.5204, lng: 73.8567 },
+      { name: 'Jaipur, RJ', lat: 26.9124, lng: 75.7873 },
+      { name: 'Lucknow, UP', lat: 26.8467, lng: 80.9462 }
+    ];
+    let fcTab = 'temp', fcData = null, selectedCityIdx = 0;
+
+    function initCitySelect() {
+      const sel = document.getElementById('fc-city-select');
+      if (sel) sel.innerHTML = INDIA_CITIES.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
+    }
+    function onCityChange(idx) { selectedCityIdx = Number(idx); fetchForecast(); }
+    function setFcTab(t) {
+      fcTab = t;
+      ['temp', 'prec', 'wind'].forEach(k => {
+        document.getElementById(`fc-tab-${k}`).className = `pb-2 border-b-2 ${k === t ? 'border-amber-500 text-amber-600' : 'border-transparent text-slate-500'}`;
+      });
+      if (fcData) renderHourlyStrip(fcData);
+    }
+
+    async function fetchForecast() {
+      const city = INDIA_CITIES[selectedCityIdx] || INDIA_CITIES[0];
+      document.getElementById('fc-city-title').textContent = city.name;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lng}&current=temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m,weathercode&hourly=temperature_2m,precipitation_probability,wind_speed_10m,wind_direction_10m&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=7&timezone=auto`);
+        const d = await res.json();
+        fcData = d;
+        localStorage.setItem('ms_forecast_' + selectedCityIdx, JSON.stringify(d));
+        renderForecast(d);
+      } catch {
+        const saved = localStorage.getItem('ms_forecast_' + selectedCityIdx);
+        if (saved) { fcData = JSON.parse(saved); renderForecast(fcData); }
+      }
+    }
+    function wmoIcon(c) {
+      if (c >= 95) return '⛈️ Thunderstorm';
+      if (c >= 61) return '🌧️ Rain';
+      if (c >= 51) return '🌦️ Drizzle';
+      if (c >= 1) return '⛅ Cloudy';
+      return '☀️ Clear';
+    }
+    function renderHourlyStrip(d) {
+      if (!d?.hourly?.time) return;
+      const slots = [12, 15, 18, 21, 24, 27, 30, 33];
+      document.getElementById('fc-hourly-strip').innerHTML = slots.map(idx => {
+        const tm = new Date(d.hourly.time[idx] || Date.now()).toLocaleTimeString([], { hour: 'numeric', hour12: true });
+        if (fcTab === 'temp') {
+          return `<div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2"><div class="font-bold">${Math.round(d.hourly.temperature_2m[idx] ?? 0)}°C</div><div class="text-slate-400 mt-1">${tm}</div></div>`;
+        } else if (fcTab === 'prec') {
+          return `<div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2"><div class="font-bold text-sky-600">${d.hourly.precipitation_probability[idx] ?? 0}%</div><div class="text-slate-400 mt-1">${tm}</div></div>`;
+        } else {
+          const deg = d.hourly.wind_direction_10m[idx] ?? 0;
+          return `<div class="bg-slate-50 dark:bg-slate-800 rounded-lg p-2"><div class="font-bold">${Math.round(d.hourly.wind_speed_10m[idx] ?? 0)} km/h</div><div style="transform:rotate(${deg}deg)" class="text-sm my-0.5">↑</div><div class="text-slate-400">${tm}</div></div>`;
+        }
+      }).join('');
+    }
+    function renderForecast(d) {
+      if (d?.current) {
+        const cond = wmoIcon(d.current.weathercode);
+        document.getElementById('fc-cur-icon').textContent = cond.split(' ')[0];
+        document.getElementById('fc-cur-temp').textContent = `${Math.round(d.current.temperature_2m)}°C`;
+        document.getElementById('fc-cur-cond').textContent = cond.split(' ').slice(1).join(' ');
+        document.getElementById('fc-cur-prec').textContent = `${d.current.precipitation_probability ?? 0}%`;
+        document.getElementById('fc-cur-hum').textContent = `${d.current.relative_humidity_2m ?? 0}%`;
+        document.getElementById('fc-cur-wind').textContent = `${Math.round(d.current.wind_speed_10m ?? 0)} km/h`;
+        document.getElementById('fc-time-sub').textContent = new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+      }
+      renderHourlyStrip(d);
+      const daily = d?.daily;
+      if (!daily?.time) return;
+      document.getElementById('forecast-list').innerHTML = daily.time.map((dt, i) => {
+        const rain = daily.precipitation_sum[i] ?? 0;
+        const prob = daily.precipitation_probability_max[i] ?? 0;
+        const tmax = Math.round(daily.temperature_2m_max[i]);
+        const tmin = Math.round(daily.temperature_2m_min[i]);
+        const risk = riskInfo(rain * 0.85);
+        const dayName = i === 0 ? 'Today' : new Date(dt).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+        return `<div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700">
+          <div>
+            <div class="text-sm font-bold">${dayName}</div>
+            <div class="text-xs text-slate-500">${wmoIcon(daily.weathercode[i])} • ${tmin}°–${tmax}°C</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-sky-600">${rain} mm (${prob}%)</div>
+            <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${risk.cls}">${risk.label} Risk</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    async function fetchAllIndia() {
+      try {
+        const lats = INDIA_CITIES.map(c => c.lat).join(',');
+        const lngs = INDIA_CITIES.map(c => c.lng).join(',');
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,weathercode&daily=precipitation_sum&forecast_days=1&timezone=auto`);
+        const arr = await res.json();
+        document.getElementById('india-grid').innerHTML = INDIA_CITIES.map((c, i) => {
+          const item = (Array.isArray(arr) ? arr[i] : arr) || {};
+          const temp = Math.round(item.current?.temperature_2m ?? 0);
+          const rain = item.daily?.precipitation_sum?.[0] ?? 0;
+          const ic = wmoIcon(item.current?.weathercode ?? 0).split(' ')[0];
+          return `<div onclick="onCityChange(${i});document.getElementById('fc-city-select').value=${i}" class="cursor-pointer bg-slate-50 dark:bg-slate-800 rounded-lg p-2.5 border border-slate-100 dark:border-slate-700 hover:border-sky-500">
+            <div class="font-bold truncate">${c.name}</div>
+            <div class="flex justify-between items-center mt-1"><span>${ic} ${temp}°C</span><span class="text-sky-600 font-semibold">${rain} mm</span></div>
+          </div>`;
+        }).join('');
+      } catch { }
+    }
+
+    const WASTE_CHECKLIST = {
+      before: [
+        'Separate wet (organic) and dry (plastic/paper) waste at home.',
+        'Carry a reusable cloth bag and steel water bottle when going out.',
+        'Compost kitchen peels and garden waste instead of bagging them.',
+        'Avoid single-use plastic cutlery, straws, and thermocol plates.'
+      ],
+      during: [
+        'Drop recyclables (bottles, cardboard, e-waste) at designated centers.',
+        'Never burn plastic or dry leaves—it releases toxic fumes.',
+        'Keep a small dustbin in your vehicle to avoid littering.',
+        'Report overflowing bins or illegal dumping on Monsoon Shield.'
+      ],
+      after: [
+        'Organize or join a weekend neighborhood clean-up drive.',
+        'Donate old clothes, books, and electronics instead of trashing them.',
+        'Use refillable containers for groceries and cleaning supplies.',
+        'Educate family and neighbors about zero-waste habits.'
+      ]
+    };
+    const GARBAGE_HAZARD = [{ id: 'garbage', label: 'Report Garbage', color: '#16a34a', icon: '🗑️' }];
+
+    function toggleMode() {
+      state.mode = state.mode === 'garbage' ? 'weather' : 'garbage';
+      const isG = state.mode === 'garbage';
+      const btn = document.getElementById('btn-mode');
+      btn.textContent = isG ? '🌧️ Weather' : '♻️ Garbage';
+      btn.className = `px-2.5 py-1 rounded-lg text-xs font-bold border ${isG ? 'bg-sky-600 border-sky-500' : 'bg-emerald-600 border-emerald-500'}`;
+      document.getElementById('tab-forecast').classList.toggle('hidden', isG);
+      document.getElementById('weather-status-card').classList.toggle('hidden', isG);
+      document.getElementById('weather-whatif-card').classList.toggle('hidden', isG);
+      document.getElementById('garbage-status-card').classList.toggle('hidden', !isG);
+      document.getElementById('radar-ctrl').classList.toggle('hidden', isG || !radarFrames.length);
+      document.getElementById('t-hlp').textContent = isG ? (state.lang === 'hi' ? 'कचरा केंद्र' : 'Disposal') : (state.lang === 'hi' ? 'मदद' : 'Help');
+      document.getElementById('t-prp').textContent = isG ? (state.lang === 'hi' ? 'कचरा कम करें' : 'Reduce Waste') : (state.lang === 'hi' ? 'तैयारी' : 'Prepare');
+      if (isG) {
+        state.wizType = 'garbage';
+        document.getElementById('garbage-top5').innerHTML = AREAS.slice(0, 5).map((a, i) => `
+          <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800 rounded-lg px-3 py-2 border border-slate-100 dark:border-slate-700">
+            <span class="font-semibold">${a.name}</span>
+            <span class="font-bold text-emerald-700">~${48 - i * 5} Tons/day</span>
+          </div>`).join('');
+      } else {
+        state.wizType = HAZARDS[0].id;
+      }
+      initReportUI();
+      renderPrep();
+      renderShelters();
+      renderMapData();
+      if (isG && state.tab === 'forecast') switchTab('map');
+      toast(isG ? 'Switched to Garbage & Waste Mode' : 'Switched to Weather & Flood Mode');
+    }
+
+    // Navigation, Lang, Dark, Offline
+    function switchTab(id) {
+      state.tab = id;
+      ['map', 'forecast', 'report', 'help', 'donate', 'prepare'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== id);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.toggle('text-sky-600', t === id);
+        btn.classList.toggle('text-slate-500', t !== id);
+      });
+      if (id === 'map' && map) setTimeout(() => map.invalidateSize(), 100);
+      if (id === 'report' && reportMap) setTimeout(() => reportMap.invalidateSize(), 100);
+    }
+    function toggleDark() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      localStorage.setItem('ms_dark', state.dark ? '1' : '0');
+    }
+    function toggleLang() {
+      state.lang = state.lang === 'en' ? 'hi' : 'en';
+      localStorage.setItem('ms_lang', state.lang);
+      applyLang();
+    }
+    function applyLang() {
+      const hi = state.lang === 'hi';
+      document.getElementById('btn-lang').textContent = hi ? 'EN' : 'हिं';
+      document.getElementById('btn-about').textContent = hi ? 'जानकारी' : 'About';
+      document.getElementById('hdr-title').innerHTML = `<span>🛡️</span> ${hi ? 'प्रोजेक्ट मानसून शील्ड' : 'Project Monsoon Shield'}`;
+      document.getElementById('hdr-sub').textContent = hi ? 'जबलपुर बाढ़ एवं जलभराव सुरक्षा' : 'Jabalpur Flood & Hazard Resilience';
+      document.getElementById('lbl-cur').textContent = hi ? 'वर्तमान बारिश' : 'Current Rain';
+      document.getElementById('lbl-24h').textContent = hi ? 'अगले 24 घंटे' : 'Next 24h Total';
+      document.getElementById('lbl-upd').textContent = hi ? 'अंतिम अपडेट' : 'Last Updated';
+      document.getElementById('lbl-whatif').textContent = hi ? 'यदि 24 घंटे में बारिश हो' : 'What-If 24h Rainfall';
+      document.getElementById('lbl-top5').textContent = hi ? 'शीर्ष 5 जोखिम वाले क्षेत्र' : 'Top 5 Risky Areas';
+      document.getElementById('t-map').textContent = hi ? 'नक्शा' : 'Map';
+      document.getElementById('t-for').textContent = hi ? 'पूर्वानुमान' : 'Forecast';
+      document.getElementById('t-rep').textContent = hi ? 'रिपोर्ट' : 'Report';
+      document.getElementById('t-hlp').textContent = hi ? 'मदद' : 'Help';
+      document.getElementById('t-don').textContent = hi ? 'दान' : 'Donate';
+      document.getElementById('t-prp').textContent = state.mode === 'garbage' ? (hi ? 'कचरा कम करें' : 'Reduce Waste') : (hi ? 'तैयारी' : 'Prepare');
+      document.getElementById('lbl-sos').textContent = hi ? 'आपातकाल' : 'SOS';
+      renderPrep();
+    }
+    function openAbout() { document.getElementById('about-modal').classList.remove('hidden'); }
+    function closeAbout() { document.getElementById('about-modal').classList.add('hidden'); }
+
+    window.addEventListener('online', () => document.getElementById('offline-banner').classList.add('hidden'));
+    window.addEventListener('offline', () => document.getElementById('offline-banner').classList.remove('hidden'));
+
+    // Boot
+    if (state.dark) document.documentElement.classList.add('dark');
+    if (!navigator.onLine) document.getElementById('offline-banner').classList.remove('hidden');
+    applyLang();
+    initMap();
+    initReportUI();
+    renderReports();
+    renderShelters();
+    renderDonate();
+    renderPrep();
+    renderMapData();
+    initCitySelect();
+    fetchWeather();
+    fetchForecast();
+    fetchAllIndia();
+    fetchRadar();
+    setInterval(fetchWeather, 600000);
+    navigator.geolocation?.getCurrentPosition(p => renderShelters(p.coords.latitude, p.coords.longitude), () => { });
   </script>
 </body>
+
 </html>
